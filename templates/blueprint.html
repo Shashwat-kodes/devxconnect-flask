@@ -17,26 +17,16 @@
   </div>
 </section>
 
-<div class="split">
-  <section class="glass pad">
-    <div class="sec-h"><h3>Technology stack</h3></div>
-    <div class="table-wrap"><table><thead><tr><th>Technology</th><th>Use</th></tr></thead><tbody>
-      <tr><td class="mono">Flask</td><td class="muted">Backend web framework and routing</td></tr>
-      <tr><td class="mono">Jinja2</td><td class="muted">Server-rendered HTML templates</td></tr>
-      <tr><td class="mono">Flask-SQLAlchemy</td><td class="muted">ORM over SQLite (or any SQL database)</td></tr>
-      <tr><td class="mono">Flask-Login</td><td class="muted">Session-based authentication</td></tr>
-      <tr><td class="mono">Werkzeug security</td><td class="muted">Password hashing (PBKDF2), the Flask-idiomatic equivalent of bcrypt</td></tr>
-      <tr><td class="mono">Flask-WTF</td><td class="muted">CSRF protection on every form</td></tr>
-      <tr><td class="mono">Git & GitHub</td><td class="muted">Version control and source-code management</td></tr>
-    </tbody></table></div>
-  </section>
-  <section class="glass pad">
-    <div class="sec-h"><h3>Mapped from the MERN version</h3></div>
-    <div class="kv"><span class="muted">React.js frontend</span><span>&rarr; Jinja2 templates + this CSS</span></div>
-    <div class="kv"><span class="muted">Express.js routes</span><span>&rarr; Flask blueprints (auth.py, main.py)</span></div>
-    <div class="kv"><span class="muted">MongoDB + Mongoose</span><span>&rarr; SQLite + SQLAlchemy models</span></div>
-    <div class="kv"><span class="muted">JWT sessions</span><span>&rarr; Flask-Login server sessions</span></div>
-    <div class="kv"><span class="muted">bcrypt hashing</span><span>&rarr; Werkzeug's generate_password_hash</span></div>
-  </section>
-</div>
+<section class="glass pad">
+  <div class="sec-h"><h3>Technology stack</h3></div>
+  <div class="table-wrap"><table><thead><tr><th>Technology</th><th>Use</th></tr></thead><tbody>
+    <tr><td class="mono">Flask</td><td class="muted">Backend web framework and routing</td></tr>
+    <tr><td class="mono">Jinja2</td><td class="muted">Server-rendered HTML templates</td></tr>
+    <tr><td class="mono">Flask-SQLAlchemy</td><td class="muted">ORM over SQLite (or any SQL database)</td></tr>
+    <tr><td class="mono">Flask-Login</td><td class="muted">Session-based authentication</td></tr>
+    <tr><td class="mono">Werkzeug security</td><td class="muted">Password hashing (PBKDF2), the Flask-idiomatic equivalent of bcrypt</td></tr>
+    <tr><td class="mono">Flask-WTF</td><td class="muted">CSRF protection on every form</td></tr>
+    <tr><td class="mono">Git & GitHub</td><td class="muted">Version control and source-code management</td></tr>
+  </tbody></table></div>
+</section>
 {% endblock %}

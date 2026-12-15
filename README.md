@@ -2,20 +2,9 @@
 
 DevXConnect is a developer-networking and team-recruitment platform: a place
 for developers to build a profile, discover teammates by skill, connect,
-recruit for projects and hackathons, and show off what they've built. This is
-a Python + Flask rebuild of an original MERN-stack version, keeping the same
-glassmorphism UI.
+recruit for projects and hackathons, and show off what they've built.
 
 **Live demo:** https://devxconnect.pythonanywhere.com
-
-| MERN version | This version |
-|---|---|
-| React.js frontend | Jinja2 templates + this CSS |
-| Express.js API | Flask blueprints (`auth.py`, `main.py`) |
-| MongoDB + Mongoose | SQLite + Flask-SQLAlchemy models (`models.py`) |
-| JWT sessions | Flask-Login server-side sessions |
-| bcrypt hashing | Werkzeug's `generate_password_hash` (PBKDF2) |
-| — | Flask-WTF CSRF protection on every form |
 
 ## Features
 
@@ -27,7 +16,7 @@ glassmorphism UI.
 - Teams: create a team, invite developers, review and accept/reject applications
 - Hackathons: browse events and register
 - Showcase: publish finished projects and like others' work
-- Blueprint page: architecture diagram and the MERN → Flask technology mapping
+- Blueprint page: architecture diagram and technology stack overview
 
 ## Tech stack
 
