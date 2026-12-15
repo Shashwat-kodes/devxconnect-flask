@@ -7,11 +7,14 @@
 
 <details class="glass">
   <summary>+ Add a project</summary>
-  <form method="post" action="{{ url_for('main.new_showcase') }}">
+  <form method="post" action="{{ url_for('main.new_showcase') }}" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field"><label for="title">Title</label><input class="inp" id="title" name="title" required placeholder="e.g. PulseBoard"></div>
     <div class="field"><label for="description">What does it do?</label><textarea class="inp" id="description" name="description" placeholder="One or two sentences"></textarea></div>
     <div class="field"><label for="stack">Tech stack (comma separated)</label><input class="inp" id="stack" name="stack" placeholder="Flask, SQLite"></div>
+    <div class="field"><label for="report_url">Project report link</label><input class="inp" id="report_url" name="report_url" type="url" placeholder="https://drive.google.com/..."></div>
+    <div class="field"><label for="live_url">Live project link</label><input class="inp" id="live_url" name="live_url" type="url" placeholder="https://your-project.onrender.com"></div>
+    <div class="field"><label for="image">Project picture</label><input class="inp" id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
     <button class="btn pri" type="submit" style="align-self:flex-start">Publish</button>
   </form>
 </details>
@@ -20,11 +23,21 @@
   {% for p in items %}
   {% set c1, c2 = ['#2c3768','#74ffed'] if loop.index0 % 3 == 0 else (['#171f44','#74ffed'] if loop.index0 % 3 == 1 else ['#fe81d1','#2c3768']) %}
   <article class="glass shot">
+    {% if p.image_mimetype %}
+    <div class="art" style="--c1:{{ c1 }};--c2:{{ c2 }};background-image:url('{{ url_for('main.showcase_image', item_id=p.id) }}');background-size:cover;background-position:center"></div>
+    {% else %}
     <div class="art" style="--c1:{{ c1 }};--c2:{{ c2 }}"></div>
+    {% endif %}
     <div class="bd">
       <h3 style="font-size:18px">{{ p.title }}</h3>
       <p class="muted" style="font-size:14px">{{ p.description }}</p>
       <div class="chips">{% for s in p.stack_list() %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+      {% if p.report_url or p.live_url %}
+      <div class="row" style="gap:12px;font-size:13px">
+        {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener">Live project &rarr;</a>{% endif %}
+        {% if p.report_url %}<a href="{{ p.report_url }}" target="_blank" rel="noopener">Project report &rarr;</a>{% endif %}
+      </div>
+      {% endif %}
       <div class="row" style="justify-content:space-between;margin-top:4px">
         <span class="row" style="gap:8px;flex-wrap:nowrap">{{ avatar(p.owner,28) }}<span class="muted" style="font-size:13px">{{ 'You' if p.owner_id==current_user.id else p.owner.name }}</span></span>
         {% set on = p.id in liked_ids %}
