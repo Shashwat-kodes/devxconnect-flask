@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, avail_dot with context %}
+{% block page_label %}Profile{% endblock %}
+{% block heading %}{{ 'My profile' if is_me else user.name }}{% endblock %}
+{% block content %}
+<section class="glass ph">
+  {{ avatar(user, 96) }}
+  <div class="grow" style="min-width:200px">
+    <h3 style="font-size:26px">{{ user.name }}</h3>
+    <div class="muted">{{ user.role }}{% if user.location %} &middot; {{ user.location }}{% endif %}</div>
+    <div class="chips" style="margin-top:10px">
+      <span class="chip">{{ avail_dot(user.availability) }}{{ user.availability }}</span>
+    </div>
+  </div>
+  {% if not is_me %}
+    {% if conn and conn.status == 'accepted' %}<button class="btn ok" disabled>Connected</button>
+    {% elif conn and conn.status == 'pending' %}<button class="btn warn" disabled>Request pending</button>
+    {% else %}
+    <form method="post" action="{{ url_for('main.connect', user_id=user.id) }}" class="btn-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn pri" type="submit">Send connection request</button>
+    </form>
+    {% endif %}
+  {% endif %}
+</section>
+
+<div class="split">
+  <section class="glass pad">
+    <div class="sec-h"><h3>About</h3></div>
+    <p class="muted">{{ user.bio or 'No bio yet.' }}</p>
+
+    <div class="sec-h" style="margin-top:24px"><h3>Skills</h3></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      {% for us in user.skills %}
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:14px">{{ us.skill.name }}</b><span class="mono muted" style="font-size:12px">{{ us.level }}%</span></div>
+        <div class="bar"><i style="width:{{ us.level }}%"></i></div>
+      </div>
+      {% else %}<p class="muted">No skills listed yet.</p>{% endfor %}
+    </div>
+
+    {% if is_me %}
+    <details class="glass" style="margin-top:20px;background:var(--glass-2)">
+      <summary>Edit bio</summary>
+      <form method="post" action="{{ url_for('main.edit_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea class="inp" name="bio" placeholder="Write a short bio">{{ user.bio }}</textarea>
+        <button class="btn pri sm" type="submit" style="align-self:flex-start">Save bio</button>
+      </form>
+    </details>
+    <form method="post" action="{{ url_for('main.add_skill') }}" class="row" style="margin-top:14px;flex-wrap:nowrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input class="inp" name="skill" placeholder="Add a skill, e.g. Docker" aria-label="New skill">
+      <input class="inp" name="level" type="number" min="0" max="100" value="60" style="max-width:90px" aria-label="Skill level">
+      <button class="btn pri" type="submit" style="flex:none">Add</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="glass pad">
+    <div class="sec-h"><h3>Links</h3></div>
+    <div class="kv"><span class="muted">GitHub</span><span class="mono" style="font-size:13px">{{ user.github or '—' }}</span></div>
+    <div class="kv"><span class="muted">LinkedIn</span><span class="mono" style="font-size:13px">{{ user.linkedin or '—' }}</span></div>
+    <div class="kv"><span class="muted">Portfolio</span><span class="mono" style="font-size:13px">{{ user.portfolio or '—' }}</span></div>
+
+    {% if is_me %}
+    <div class="sec-h" style="margin-top:24px"><h3>My projects</h3></div>
+    {% for p in my_projects %}
+      <div class="list-i"><span class="logo" style="width:36px;height:36px">&#9635;</span><div class="grow"><b>{{ p.title }}</b><div class="muted" style="font-size:12.5px">{{ p.status }}</div></div></div>
+    {% else %}<p class="muted" style="font-size:13px">No projects posted yet.</p>{% endfor %}
+    {% endif %}
+
+    <div class="sec-h" style="margin-top:24px"><h3>Showcased work</h3></div>
+    {% for s in my_showcase %}
+      <div class="list-i"><span class="logo" style="width:36px;height:36px;background:linear-gradient(135deg,var(--pink),var(--amber))">&#9733;</span><div class="grow"><b>{{ s.title }}</b><div class="muted" style="font-size:12.5px">{{ s.likes|length }} likes</div></div></div>
+    {% else %}<p class="muted" style="font-size:13px">Nothing in the showcase yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, avail_dot with context %}
+{% block page_label %}Home{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="glass hero-card">
+  <p class="eyebrow">Good to see you</p>
+  <h3 style="font-size:clamp(1.4rem,3vw,2rem);margin-top:8px">Welcome back, {{ current_user.name.split(' ')[0] }}. <span class="grad-text">Here is where things stand.</span></h3>
+  <p class="muted" style="margin-top:8px;max-width:560px">
+    {% if pending_team_apps %}You have {{ pending_team_apps }} team application{{ '' if pending_team_apps==1 else 's' }} waiting for review.
+    {% elif pending_incoming %}You have {{ pending_incoming }} connection request{{ '' if pending_incoming==1 else 's' }} waiting.
+    {% else %}Discover developers by skill and start building your team.{% endif %}
+  </p>
+  <div class="row" style="margin-top:18px">
+    <a class="btn pri" href="{{ url_for('main.teams') }}">Review applications &rarr;</a>
+    <a class="btn gl" href="{{ url_for('main.discover') }}">Discover developers</a>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="mono muted" style="font-size:11px">STAGE 1</span><b>Discover</b><span class="muted">Search by skill</span></div>
+    <div class="step"><span class="mono muted" style="font-size:11px">STAGE 2</span><b>Connect</b><span class="muted">Send requests</span></div>
+    <div class="step now"><span class="mono muted" style="font-size:11px">STAGE 3</span><b>Recruit</b><span class="muted">Invite to teams</span></div>
+    <div class="step"><span class="mono muted" style="font-size:11px">STAGE 4</span><b>Collaborate</b><span class="muted">Work together</span></div>
+    <div class="step"><span class="mono muted" style="font-size:11px">STAGE 5</span><b>Build</b><span class="muted">Ship and show</span></div>
+  </div>
+</section>
+
+<section class="grid g4">
+  <div class="glass stat" style="--c1:var(--violet);--c2:var(--cyan)"><span class="ico">&#8942;</span><span class="n">{{ my_connections }}</span><span class="muted">Connections</span></div>
+  <div class="glass stat" style="--c1:var(--pink);--c2:var(--amber)"><span class="ico">!</span><span class="n">{{ pending_incoming }}</span><span class="muted">Requests waiting</span></div>
+  <div class="glass stat" style="--c1:var(--mint);--c2:var(--cyan)"><span class="ico">&#9733;</span><span class="n">{{ pending_team_apps }}</span><span class="muted">Team applications</span></div>
+  <div class="glass stat" style="--c1:var(--amber);--c2:var(--pink)"><span class="ico">&#9635;</span><span class="n">{{ active_projects }}</span><span class="muted">Active projects</span></div>
+</section>
+
+<section class="split">
+  <div class="glass pad">
+    <div class="sec-h"><h3>Recommended for you</h3><a class="btn gl sm" href="{{ url_for('main.discover') }}">See all</a></div>
+    {% if recommended %}
+      {% for d in recommended %}
+      <div class="list-i">
+        {{ avatar(d,44) }}
+        <div class="grow"><div class="trunc" style="font-weight:600">{{ d.name }}</div><div class="muted trunc" style="font-size:13px">{{ d.role }} &middot; {{ d.skill_names()[:3]|join(', ') }}</div></div>
+        <form method="post" action="{{ url_for('main.connect', user_id=d.id) }}" class="btn-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn pri sm" type="submit">Connect</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}<p class="muted">You are connected with everyone available right now.</p>{% endif %}
+  </div>
+  <div class="glass pad">
+    <div class="sec-h"><h3>Upcoming hackathons</h3><a class="btn gl sm" href="{{ url_for('main.hackathons') }}">Browse</a></div>
+    {% for h in upcoming_hacks %}
+      <div class="list-i" style="flex-direction:column;align-items:flex-start;gap:4px">
+        <span class="mono muted" style="font-size:12px">{{ h.event_date }} &middot; {{ h.mode }}</span>
+        <b>{{ h.name }}</b>
+        <span class="muted" style="font-size:13px">Prize: {{ h.prize }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

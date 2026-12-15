@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block page_label %}Showcase{% endblock %}
+{% block heading %}Project showcase{% endblock %}
+{% block content %}
+<p class="muted">Finished work from the community. Like a project to help it climb.</p>
+
+<details class="glass">
+  <summary>+ Add a project</summary>
+  <form method="post" action="{{ url_for('main.new_showcase') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="title">Title</label><input class="inp" id="title" name="title" required placeholder="e.g. PulseBoard"></div>
+    <div class="field"><label for="description">What does it do?</label><textarea class="inp" id="description" name="description" placeholder="One or two sentences"></textarea></div>
+    <div class="field"><label for="stack">Tech stack (comma separated)</label><input class="inp" id="stack" name="stack" placeholder="Flask, SQLite"></div>
+    <button class="btn pri" type="submit" style="align-self:flex-start">Publish</button>
+  </form>
+</details>
+
+<div class="grid g3">
+  {% for p in items %}
+  {% set c1, c2 = ['#2c3768','#74ffed'] if loop.index0 % 3 == 0 else (['#171f44','#74ffed'] if loop.index0 % 3 == 1 else ['#fe81d1','#2c3768']) %}
+  <article class="glass shot">
+    <div class="art" style="--c1:{{ c1 }};--c2:{{ c2 }}"></div>
+    <div class="bd">
+      <h3 style="font-size:18px">{{ p.title }}</h3>
+      <p class="muted" style="font-size:14px">{{ p.description }}</p>
+      <div class="chips">{% for s in p.stack_list() %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+      <div class="row" style="justify-content:space-between;margin-top:4px">
+        <span class="row" style="gap:8px;flex-wrap:nowrap">{{ avatar(p.owner,28) }}<span class="muted" style="font-size:13px">{{ 'You' if p.owner_id==current_user.id else p.owner.name }}</span></span>
+        {% set on = p.id in liked_ids %}
+        <form method="post" action="{{ url_for('main.like_showcase', item_id=p.id) }}" class="btn-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn gl sm like {{ 'on' if on else '' }}" type="submit">&hearts; <span class="mono">{{ p.likes|length }}</span></button>
+        </form>
+      </div>
+    </div>
+  </article>
+  {% else %}<div class="glass empty" style="grid-column:1/-1">Nothing showcased yet.</div>{% endfor %}
+</div>
+{% endblock %}

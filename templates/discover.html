@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, avail_dot with context %}
+{% block page_label %}Discover{% endblock %}
+{% block heading %}Discover developers{% endblock %}
+{% block content %}
+<section class="glass filters">
+  <form method="get" class="fr">
+    <div class="field"><label for="q">Search by name, skill or city</label><input class="inp" id="q" name="q" value="{{ q }}" placeholder='Try "React" or "Pune"'></div>
+    <div class="field"><label for="role">Role</label>
+      <select class="inp" id="role" name="role">
+        <option value="">Any role</option>
+        {% for r in all_roles %}<option {{ 'selected' if role==r else '' }}>{{ r }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="avail">Availability</label>
+      <select class="inp" id="avail" name="avail">
+        <option value="">Any</option>
+        {% for a in ['Open to teams','Hackathons','Busy'] %}<option {{ 'selected' if avail==a else '' }}>{{ a }}</option>{% endfor %}
+      </select>
+    </div>
+    {% for s in selected_skills %}<input type="hidden" name="skill" value="{{ s }}">{% endfor %}
+    <button class="btn pri" type="submit">Search</button>
+  </form>
+  <div>
+    <div class="eyebrow" style="margin-bottom:8px">Must have all selected skills (click to toggle)</div>
+    <div class="chips">
+      {% for s in all_skills %}
+        {% set on = s in selected_skills %}
+        {% set rest = selected_skills|reject('equalto', s)|list if on else selected_skills + [s] %}
+        <a class="chip {{ 'on' if on else '' }}" href="{{ url_for('main.discover', q=q, role=role, avail=avail, skill=rest) }}">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="row" style="justify-content:space-between">
+  <span class="muted">{{ results|length }} developer{{ '' if results|length==1 else 's' }} found</span>
+  <a class="btn gl sm" href="{{ url_for('main.discover') }}">Clear filters</a>
+</div>
+
+<div class="grid g3">
+  {% for d in results %}
+  <article class="glass dev">
+    <div class="row" style="flex-wrap:nowrap">{{ avatar(d,52) }}<div class="grow"><h4 class="trunc">{{ d.name }}</h4><div class="muted trunc" style="font-size:13px">{{ d.role }}</div></div></div>
+    <div class="row" style="gap:14px;font-size:12.5px;color:var(--muted)">
+      <span>{{ d.location }}</span>
+      <span class="row" style="gap:6px">{{ avail_dot(d.availability) }}{{ d.availability }}</span>
+    </div>
+    <div class="sk">{% for s in d.skill_names() %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+    <div class="ft">
+      {% set st = conn_status.get(d.id) %}
+      {% if st == 'accepted' %}<button class="btn ok sm" disabled>Connected</button>
+      {% elif st == 'pending' %}<button class="btn warn sm" disabled>Pending</button>
+      {% else %}
+      <form method="post" action="{{ url_for('main.connect', user_id=d.id) }}" class="btn-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn pri sm" type="submit">Connect</button>
+      </form>
+      {% endif %}
+      <a class="btn gl sm" href="{{ url_for('main.profile', user_id=d.id) }}">View profile</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="glass empty" style="grid-column:1/-1">No developers match these filters. Remove a skill to widen the search.</div>
+  {% endfor %}
+</div>
+{% endblock %}

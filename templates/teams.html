@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block page_label %}Teams{% endblock %}
+{% block heading %}Teams & recruitment{% endblock %}
+{% block content %}
+<p class="muted">Create teams, invite developers and manage who joins.</p>
+
+<details class="glass">
+  <summary>+ Create team</summary>
+  <form method="post" action="{{ url_for('main.new_team') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="name">Team name</label><input class="inp" id="name" name="name" required placeholder="e.g. Team Orbit"></div>
+    <div class="field"><label for="goal">Goal</label><input class="inp" id="goal" name="goal" placeholder="e.g. BuildFest 2026"></div>
+    <div class="field"><label for="roles">Open roles (comma separated)</label><input class="inp" id="roles" name="roles" placeholder="Backend Engineer, UI/UX Designer"></div>
+    <button class="btn pri" type="submit" style="align-self:flex-start">Create team</button>
+  </form>
+</details>
+
+<div class="grid g2">
+  {% for t in teams %}
+  <article class="glass proj">
+    <div><span class="eyebrow">{{ t.goal }}</span><h3 style="font-size:21px;margin-top:6px">{{ t.name }}</h3></div>
+    <div class="row">
+      <div class="stack-av">{% for m in t.members %}{{ avatar(m,38) }}{% endfor %}</div>
+      <span class="muted" style="font-size:13px">{{ t.members|length }} member{{ '' if t.members|length==1 else 's' }}</span>
+    </div>
+
+    <div>
+      <span class="eyebrow">Open roles</span>
+      <div class="chips" style="margin-top:8px">
+        {% for r in t.open_roles %}<span class="chip"><span class="dot p"></span>{{ r.name }}</span>{% else %}<span class="muted" style="font-size:13px">All roles filled</span>{% endfor %}
+      </div>
+    </div>
+
+    {% if t.owner_id == current_user.id %}
+      <div>
+        <span class="eyebrow">Applications</span>
+        <div style="margin-top:8px">
+          {% for a in t.applications %}
+          <div class="list-i" style="align-items:flex-start">
+            {{ avatar(a.applicant,38) }}
+            <div class="grow">
+              <div style="font-weight:600">{{ a.applicant.name }}</div>
+              <div class="muted" style="font-size:12.5px">for {{ a.role_name }}</div>
+              {% if a.note %}<p class="muted" style="font-size:13px;margin-top:4px">{{ a.note }}</p>{% endif %}
+              {% if a.status == 'pending' %}
+              <div class="row" style="gap:8px;margin-top:8px">
+                <form method="post" action="{{ url_for('main.respond_team_application', app_id=a.id, action='accept') }}" class="btn-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn pri sm" type="submit">Accept</button>
+                </form>
+                <form method="post" action="{{ url_for('main.respond_team_application', app_id=a.id, action='reject') }}" class="btn-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn gl sm" type="submit">Reject</button>
+                </form>
+              </div>
+              {% else %}
+              <span class="chip" style="margin-top:8px">{{ 'Accepted' if a.status=='accepted' else 'Rejected' }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% else %}<p class="muted" style="font-size:13px">No applications yet.</p>{% endfor %}
+        </div>
+      </div>
+
+      {% if t.open_roles %}
+      <details class="glass" style="background:var(--glass-2)">
+        <summary>+ Invite a developer</summary>
+        <form method="post" action="{{ url_for('main.invite_to_team', team_id=t.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field"><label>Developer</label>
+            <select class="inp" name="user_id" required>
+              {% for u in all_users %}{% if u not in t.members %}<option value="{{ u.id }}">{{ u.name }} &middot; {{ u.role }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Role</label>
+            <select class="inp" name="role_id" required>
+              {% for r in t.open_roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="btn pri sm" type="submit" style="align-self:flex-start">Send invite</button>
+        </form>
+      </details>
+      {% endif %}
+    {% else %}
+      {% if t.open_roles %}
+      <details class="glass" style="background:var(--glass-2)">
+        <summary>Apply to join</summary>
+        <form method="post" action="{{ url_for('main.apply_to_team', team_id=t.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field"><label>Role</label>
+            <select class="inp" name="role_name" required>
+              {% for r in t.open_roles %}<option>{{ r.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Note to the team owner</label><textarea class="inp" name="note" placeholder="Why you're a fit"></textarea></div>
+          <button class="btn pri sm" type="submit" style="align-self:flex-start">Send application</button>
+        </form>
+      </details>
+      {% endif %}
+    {% endif %}
+  </article>
+  {% else %}<div class="glass empty" style="grid-column:1/-1">You haven't created or joined a team yet.</div>{% endfor %}
+</div>
+{% endblock %}

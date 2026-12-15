@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block page_label %}Projects{% endblock %}
+{% block heading %}Projects{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <p class="muted">Post an idea, define the roles you need, and let developers apply.</p>
+</div>
+
+<details class="glass">
+  <summary>+ Post a project</summary>
+  <form method="post" action="{{ url_for('main.new_project') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="title">Project name</label><input class="inp" id="title" name="title" required placeholder="e.g. HostelHub"></div>
+    <div class="field"><label for="description">What are you building?</label><textarea class="inp" id="description" name="description" required placeholder="Describe the problem and who it helps."></textarea></div>
+    <div class="field"><label for="stack">Tech stack (comma separated)</label><input class="inp" id="stack" name="stack" placeholder="Flask, SQLite, Bootstrap"></div>
+    <div class="field"><label for="roles">Roles needed (comma separated)</label><input class="inp" id="roles" name="roles" required placeholder="Backend Engineer, UI/UX Designer"></div>
+    <button class="btn pri" type="submit" style="align-self:flex-start">Publish project</button>
+  </form>
+</details>
+
+<div class="grid g2">
+  {% for p in projects %}
+  <article class="glass proj">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <div class="row" style="flex-wrap:nowrap">{{ avatar(p.owner,40) }}
+        <div><div class="muted" style="font-size:12.5px">{{ 'You' if p.owner_id==current_user.id else p.owner.name }}</div><span class="chip" style="margin-top:2px"><span class="dot {{ '' if p.status=='Recruiting' else 'a' }}"></span>{{ p.status }}</span></div>
+      </div>
+    </div>
+    <h3 style="font-size:20px">{{ p.title }}</h3>
+    <p class="muted">{{ p.description }}</p>
+    <div class="chips">{% for s in p.stack_list() %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+    <div class="roles">
+      <span class="eyebrow">Roles needed</span>
+      {% for r in p.roles %}
+      <div class="role">
+        <span>{{ r.name }}</span>
+        {% if p.owner_id == current_user.id %}
+          <span class="chip">Your project</span>
+        {% elif r.id in applied_role_ids %}
+          <button class="btn ok sm" disabled>Applied</button>
+        {% else %}
+          <form method="post" action="{{ url_for('main.apply_project_role', role_id=r.id) }}" class="btn-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn pri sm" type="submit">Apply</button>
+          </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+  {% else %}<div class="glass empty" style="grid-column:1/-1">No projects posted yet. Be the first.</div>{% endfor %}
+</div>
+{% endblock %}

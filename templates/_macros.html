@@ -1,0 +1,8 @@
+{% macro avatar(user, size=44) %}
+{% set g = avatar_gradient(user.id) %}
+<span class="av" style="--g1:{{ g[0] }};--g2:{{ g[1] }};width:{{ size }}px;height:{{ size }}px;font-size:{{ (size*0.38)|round|int }}px">{{ user.initials() }}</span>
+{% endmacro %}
+
+{% macro avail_dot(avail) %}
+<span class="dot {{ 'p' if avail == 'Hackathons' else ('a' if avail == 'Busy' else '') }}"></span>
+{% endmacro %}

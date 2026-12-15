@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block page_label %}Hackathons{% endblock %}
+{% block heading %}Hackathons{% endblock %}
+{% block content %}
+<p class="muted">Register for an event, then build a team around the skills you are missing.</p>
+<div class="grid g2">
+  {% for h in hacks %}
+  {% set c1, c2 = ['#2c3768','#74ffed'] if loop.index0 % 3 == 0 else (['#171f44','#74ffed'] if loop.index0 % 3 == 1 else ['#fe81d1','#2c3768']) %}
+  <article class="glass hk">
+    <div class="banner" style="--c1:{{ c1 }};--c2:{{ c2 }}"><span>{{ h.event_date }} &middot; {{ h.mode }}</span></div>
+    <div class="bd">
+      <div><h3 style="font-size:20px">{{ h.name }}</h3><div class="muted" style="font-size:13px">by {{ h.organizer }}</div></div>
+      <div class="row" style="gap:20px">
+        <div><div class="eyebrow">Prize pool</div><b style="font-family:var(--f-display);font-size:19px">{{ h.prize }}</b></div>
+        <div><div class="eyebrow">Theme</div><b>{{ h.theme }}</b></div>
+      </div>
+      <div class="chips">{% for t in h.tag_list() %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+      <div class="row" style="margin-top:auto;justify-content:space-between">
+        <span class="muted" style="font-size:13px"><b style="color:var(--fg)">{{ participants[h.id]|length }}</b> registered</span>
+        {% if h.id in joined_ids %}
+          <span class="chip"><span class="dot"></span>You're in</span>
+        {% else %}
+          <form method="post" action="{{ url_for('main.join_hackathon', hack_id=h.id) }}" class="btn-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn pri" type="submit">Register</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if h.id in joined_ids and participants[h.id] %}
+      <div>
+        <span class="eyebrow">Looking for a team</span>
+        <div class="stack-av" style="margin-top:8px">{% for u in participants[h.id][:6] %}{{ avatar(u,32) }}{% endfor %}</div>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+  {% else %}<div class="glass empty" style="grid-column:1/-1">No hackathons listed yet.</div>{% endfor %}
+</div>
+{% endblock %}

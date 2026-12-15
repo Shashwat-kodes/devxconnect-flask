@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block page_label %}Network{% endblock %}
+{% block heading %}Your network{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="glass pad">
+    <div class="sec-h"><h3>Requests for you</h3><span class="chip">{{ incoming|length }} new</span></div>
+    {% for r in incoming %}
+      <div class="list-i">
+        {{ avatar(r.requester,46) }}
+        <div class="grow">
+          <div style="font-weight:600">{{ r.requester.name }} <span class="muted" style="font-weight:400;font-size:13px">&middot; {{ r.requester.role }}</span></div>
+          {% if r.message %}<p class="muted" style="font-size:14px;margin-top:3px">&ldquo;{{ r.message }}&rdquo;</p>{% endif %}
+          <div class="row" style="margin-top:10px;gap:8px">
+            <form method="post" action="{{ url_for('main.respond_connection', conn_id=r.id, action='accept') }}" class="btn-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn pri sm" type="submit">Accept</button>
+            </form>
+            <form method="post" action="{{ url_for('main.respond_connection', conn_id=r.id, action='decline') }}" class="btn-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn gl sm" type="submit">Decline</button>
+            </form>
+            <a class="btn gl sm" href="{{ url_for('main.profile', user_id=r.requester.id) }}">Profile</a>
+          </div>
+        </div>
+      </div>
+    {% else %}<div class="empty">You are all caught up.</div>{% endfor %}
+  </section>
+  <section class="glass pad">
+    <div class="sec-h"><h3>Sent, waiting</h3></div>
+    {% for r in sent %}
+      <div class="list-i">
+        {{ avatar(r.receiver,40) }}
+        <div class="grow"><div class="trunc" style="font-weight:600">{{ r.receiver.name }}</div><div class="muted" style="font-size:12.5px">{{ r.receiver.role }}</div></div>
+        <span class="chip"><span class="dot a"></span>Pending</span>
+      </div>
+    {% else %}<p class="muted">No pending requests. Send one from Discover.</p>{% endfor %}
+  </section>
+</div>
+<section class="glass pad">
+  <div class="sec-h"><h3>Connections</h3><span class="chip">{{ connections|length }}</span></div>
+  <div class="grid g3">
+    {% for u in connections %}
+      <div class="list-i">
+        {{ avatar(u,44) }}
+        <div class="grow"><div class="trunc" style="font-weight:600">{{ u.name }}</div><div class="muted trunc" style="font-size:12.5px">{{ u.role }}</div></div>
+        <a class="btn gl sm" href="{{ url_for('main.profile', user_id=u.id) }}">View</a>
+      </div>
+    {% else %}<p class="muted">No connections yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}
