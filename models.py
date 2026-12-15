@@ -32,6 +32,8 @@ class User(UserMixin, db.Model):
     github = db.Column(db.String(120), default="")
     linkedin = db.Column(db.String(120), default="")
     portfolio = db.Column(db.String(120), default="")
+    avatar_data = db.Column(db.LargeBinary)
+    avatar_mimetype = db.Column(db.String(40))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     skills = db.relationship("UserSkill", backref="user", cascade="all, delete-orphan")
@@ -77,6 +79,9 @@ class Project(db.Model):
 
     def stack_list(self):
         return [s.strip() for s in self.stack.split(",") if s.strip()]
+
+    def all_applications(self):
+        return [a for r in self.roles for a in r.applications]
 
 
 class ProjectRole(db.Model):

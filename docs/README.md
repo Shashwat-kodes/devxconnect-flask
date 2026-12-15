@@ -22,7 +22,6 @@ it's deployed, and a page-by-page breakdown of every screen in the app.
   - [`teams.md`](06-pages/teams.md)
   - [`hackathons.md`](06-pages/hackathons.md)
   - [`showcase.md`](06-pages/showcase.md)
-  - [`blueprint.md`](06-pages/blueprint.md)
 
 ## How to use this for your project submission/viva
 

@@ -82,6 +82,8 @@
         </form>
       </details>
       {% endif %}
+    {% elif t.id in applied_role_names %}
+      <span class="chip">Applied for {{ applied_role_names[t.id] }}</span>
     {% else %}
       {% if t.open_roles %}
       <details class="glass" style="background:var(--glass-2)">
@@ -100,6 +102,6 @@
       {% endif %}
     {% endif %}
   </article>
-  {% else %}<div class="glass empty" style="grid-column:1/-1">You haven't created or joined a team yet.</div>{% endfor %}
+  {% else %}<div class="glass empty" style="grid-column:1/-1">No teams yet — be the first to create one.</div>{% endfor %}
 </div>
 {% endblock %}

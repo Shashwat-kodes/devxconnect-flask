@@ -11,6 +11,21 @@
     <div class="chips" style="margin-top:10px">
       <span class="chip">{{ avail_dot(user.availability) }}{{ user.availability }}</span>
     </div>
+    {% if is_me %}
+    <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+      <form method="post" action="{{ url_for('main.upload_avatar') }}" enctype="multipart/form-data" class="row" style="gap:8px;flex-wrap:nowrap">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif" required style="font-size:12.5px;max-width:200px">
+        <button class="btn gl sm" type="submit">Upload photo</button>
+      </form>
+      {% if user.avatar_mimetype %}
+      <form method="post" action="{{ url_for('main.remove_avatar') }}" class="btn-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn gl sm" type="submit">Remove photo</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
   {% if not is_me %}
     {% if conn and conn.status == 'accepted' %}<button class="btn ok" disabled>Connected</button>
@@ -41,11 +56,21 @@
 
     {% if is_me %}
     <details class="glass" style="margin-top:20px;background:var(--glass-2)">
-      <summary>Edit bio</summary>
-      <form method="post" action="{{ url_for('main.edit_profile') }}">
+      <summary>Edit profile</summary>
+      <form method="post" action="{{ url_for('main.edit_profile') }}" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <textarea class="inp" name="bio" placeholder="Write a short bio">{{ user.bio }}</textarea>
-        <button class="btn pri sm" type="submit" style="align-self:flex-start">Save bio</button>
+        <div class="field"><label for="bio">Bio</label><textarea class="inp" id="bio" name="bio" placeholder="Write a short bio">{{ user.bio }}</textarea></div>
+        <div class="field"><label for="role">Role</label><input class="inp" id="role" name="role" value="{{ user.role }}"></div>
+        <div class="field"><label for="location">Location</label><input class="inp" id="location" name="location" value="{{ user.location }}" placeholder="e.g. Pune"></div>
+        <div class="field"><label for="availability">Availability</label>
+          <select class="inp" id="availability" name="availability">
+            {% for a in availability_options %}<option {{ 'selected' if user.availability == a else '' }}>{{ a }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field"><label for="github">GitHub URL</label><input class="inp" id="github" name="github" value="{{ user.github }}" placeholder="https://github.com/you"></div>
+        <div class="field"><label for="linkedin">LinkedIn URL</label><input class="inp" id="linkedin" name="linkedin" value="{{ user.linkedin }}" placeholder="https://linkedin.com/in/you"></div>
+        <div class="field"><label for="portfolio">Portfolio URL</label><input class="inp" id="portfolio" name="portfolio" value="{{ user.portfolio }}" placeholder="https://you.dev"></div>
+        <button class="btn pri sm" type="submit" style="align-self:flex-start">Save profile</button>
       </form>
     </details>
     <form method="post" action="{{ url_for('main.add_skill') }}" class="row" style="margin-top:14px;flex-wrap:nowrap">

@@ -8,9 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-<script>
-(function(){try{var t=localStorage.getItem('dx-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
-</script>
 </head>
 <body>
 <div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
@@ -22,7 +19,7 @@
     {% set nav_items = [
       ('main.dashboard','Home'), ('main.discover','Discover'), ('main.network','Network'),
       ('main.projects','Projects'), ('main.teams','Teams'), ('main.hackathons','Hackathons'),
-      ('main.showcase','Showcase'), ('main.profile','Profile'), ('main.blueprint_page','Blueprint')
+      ('main.showcase','Showcase')
     ] %}
     {% for endpoint, label in nav_items %}
       <a class="nav-i {{ 'on' if request.endpoint == endpoint else '' }}" href="{{ url_for(endpoint) }}">
@@ -42,7 +39,6 @@
         <h2 style="margin-top:6px">{% block heading %}{% endblock %}</h2>
       </div>
       <div class="row">
-        <button type="button" class="btn gl sm" id="theme-toggle" aria-label="Toggle theme">Toggle theme</button>
         <form method="post" action="{{ url_for('auth.logout') }}" class="btn-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn gl sm">Log out</button>
@@ -60,14 +56,5 @@
 {% block guest_content %}{% endblock %}
 {% endif %}
 
-<script>
-document.getElementById('theme-toggle') && document.getElementById('theme-toggle').addEventListener('click',function(){
-  var html=document.documentElement;
-  var cur=html.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='dark'?'light':'dark';
-  html.setAttribute('data-theme',next);
-  try{localStorage.setItem('dx-theme',next);}catch(e){}
-});
-</script>
 </body>
 </html>

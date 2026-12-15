@@ -1,14 +1,16 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
+from flask import Blueprint, render_template, redirect, url_for, flash, request, abort, Response
 from flask_login import login_required, current_user
 from sqlalchemy import or_
 from extensions import db
 from models import (
     User, Skill, UserSkill, Connection, Project, ProjectRole, ProjectApplication,
     Team, TeamOpenRole, TeamApplication, Hackathon, HackathonParticipant,
-    Showcase, ShowcaseLike,
+    Showcase, ShowcaseLike, AVAILABILITY,
 )
 
 main_bp = Blueprint("main", __name__)
+
+ALLOWED_AVATAR_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 
 
 @main_bp.route("/")
@@ -172,6 +174,7 @@ def profile(user_id=None):
     return render_template(
         "profile.html", user=user, is_me=is_me, conn=conn,
         my_projects=my_projects, my_showcase=my_showcase,
+        availability_options=AVAILABILITY,
     )
 
 
@@ -179,8 +182,16 @@ def profile(user_id=None):
 @login_required
 def edit_profile():
     current_user.bio = request.form.get("bio", current_user.bio).strip()
+    current_user.role = request.form.get("role", current_user.role).strip() or current_user.role
+    current_user.location = request.form.get("location", current_user.location).strip()
+    availability = request.form.get("availability", "").strip()
+    if availability in AVAILABILITY:
+        current_user.availability = availability
+    current_user.github = request.form.get("github", current_user.github).strip()
+    current_user.linkedin = request.form.get("linkedin", current_user.linkedin).strip()
+    current_user.portfolio = request.form.get("portfolio", current_user.portfolio).strip()
     db.session.commit()
-    flash("Bio updated.", "success")
+    flash("Profile updated.", "success")
     return redirect(url_for("main.profile"))
 
 
@@ -201,6 +212,42 @@ def add_skill():
             db.session.commit()
             flash(f"{name} added to your skills.", "success")
     return redirect(url_for("main.profile"))
+
+
+@main_bp.route("/profile/avatar", methods=["POST"])
+@login_required
+def upload_avatar():
+    file = request.files.get("avatar")
+    if not file or not file.filename:
+        flash("Choose an image to upload.", "error")
+        return redirect(url_for("main.profile"))
+    if file.mimetype not in ALLOWED_AVATAR_TYPES:
+        flash("Please upload a PNG, JPEG, WEBP or GIF image.", "error")
+        return redirect(url_for("main.profile"))
+    current_user.avatar_data = file.read()
+    current_user.avatar_mimetype = file.mimetype
+    db.session.commit()
+    flash("Profile picture updated.", "success")
+    return redirect(url_for("main.profile"))
+
+
+@main_bp.route("/profile/avatar/remove", methods=["POST"])
+@login_required
+def remove_avatar():
+    current_user.avatar_data = None
+    current_user.avatar_mimetype = None
+    db.session.commit()
+    flash("Profile picture removed.", "success")
+    return redirect(url_for("main.profile"))
+
+
+@main_bp.route("/profile/avatar/<int:user_id>")
+@login_required
+def avatar_image(user_id):
+    user = User.query.get_or_404(user_id)
+    if not user.avatar_data:
+        abort(404)
+    return Response(user.avatar_data, mimetype=user.avatar_mimetype)
 
 
 # ---------- Projects ----------
@@ -250,14 +297,37 @@ def apply_project_role(role_id):
     return redirect(url_for("main.projects"))
 
 
+@main_bp.route("/projects/application/<int:app_id>/<action>", methods=["POST"])
+@login_required
+def respond_project_application(app_id, action):
+    application = ProjectApplication.query.get_or_404(app_id)
+    if application.role.project.owner_id != current_user.id:
+        abort(403)
+    if action == "accept":
+        application.status = "accepted"
+        flash(f"{application.applicant.name} accepted for {application.role.name}.", "success")
+    elif action == "reject":
+        application.status = "rejected"
+        flash("Application rejected.", "info")
+    db.session.commit()
+    return redirect(url_for("main.projects"))
+
+
 # ---------- Teams ----------
 
 @main_bp.route("/teams")
 @login_required
 def teams():
-    my_teams = current_user.teams
+    all_teams = Team.query.order_by(Team.created_at.desc()).all()
     all_users = User.query.filter(User.id != current_user.id).order_by(User.name).all()
-    return render_template("teams.html", teams=my_teams, all_users=all_users)
+    applied_role_names = {
+        a.team_id: a.role_name
+        for a in TeamApplication.query.filter_by(applicant_id=current_user.id)
+    }
+    return render_template(
+        "teams.html", teams=all_teams, all_users=all_users,
+        applied_role_names=applied_role_names,
+    )
 
 
 @main_bp.route("/teams/new", methods=["POST"])
@@ -401,9 +471,3 @@ def like_showcase(item_id):
         db.session.add(ShowcaseLike(showcase_id=item.id, user_id=current_user.id))
     db.session.commit()
     return redirect(url_for("main.showcase"))
-
-
-@main_bp.route("/blueprint")
-@login_required
-def blueprint_page():
-    return render_template("blueprint.html")

@@ -16,7 +16,6 @@ recruit for projects and hackathons, and show off what they've built.
 - Teams: create a team, invite developers, review and accept/reject applications
 - Hackathons: browse events and register
 - Showcase: publish finished projects and like others' work
-- Blueprint page: architecture diagram and technology stack overview
 
 ## Tech stack
 

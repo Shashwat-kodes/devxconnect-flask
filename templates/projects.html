@@ -48,6 +48,37 @@
       </div>
       {% endfor %}
     </div>
+
+    {% if p.owner_id == current_user.id %}
+    <div>
+      <span class="eyebrow">Applications</span>
+      <div style="margin-top:8px">
+        {% for a in p.all_applications() %}
+        <div class="list-i" style="align-items:flex-start">
+          {{ avatar(a.applicant,38) }}
+          <div class="grow">
+            <div style="font-weight:600">{{ a.applicant.name }}</div>
+            <div class="muted" style="font-size:12.5px">for {{ a.role.name }}</div>
+            {% if a.status == 'pending' %}
+            <div class="row" style="gap:8px;margin-top:8px">
+              <form method="post" action="{{ url_for('main.respond_project_application', app_id=a.id, action='accept') }}" class="btn-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn pri sm" type="submit">Accept</button>
+              </form>
+              <form method="post" action="{{ url_for('main.respond_project_application', app_id=a.id, action='reject') }}" class="btn-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn gl sm" type="submit">Reject</button>
+              </form>
+            </div>
+            {% else %}
+            <span class="chip" style="margin-top:8px">{{ 'Accepted' if a.status=='accepted' else 'Rejected' }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}<p class="muted" style="font-size:13px">No applications yet.</p>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
   </article>
   {% else %}<div class="glass empty" style="grid-column:1/-1">No projects posted yet. Be the first.</div>{% endfor %}
 </div>

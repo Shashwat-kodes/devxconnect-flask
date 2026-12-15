@@ -40,7 +40,7 @@ onto one app. This project uses two:
 - **`auth_bp`** (`auth.py`) — everything under `/auth/*`: register, login,
   logout. Handles password hashing and session creation.
 - **`main_bp`** (`main.py`) — every other route: dashboard, discover,
-  network, profile, projects, teams, hackathons, showcase, blueprint page.
+  network, profile, projects, teams, hackathons, showcase.
 
 ## Request flow (example: sending a connection request)
 
