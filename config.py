@@ -2,13 +2,17 @@ import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
-# Render (and some other hosts) hand out DATABASE_URL with the old
-# "postgres://" scheme, which SQLAlchemy 2.x no longer accepts.
+# Render, Neon and some other hosts hand out DATABASE_URL with the old
+# "postgres://" scheme, which SQLAlchemy 2.x no longer accepts, and without
+# an explicit driver, which newer SQLAlchemy may try to resolve to psycopg
+# (v3) instead of the psycopg2-binary we actually install. Normalize both.
 _db_url = os.environ.get(
     "DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'devxconnect.db')}"
 )
 if _db_url.startswith("postgres://"):
     _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+if _db_url.startswith("postgresql://"):
+    _db_url = _db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 
 class Config:
