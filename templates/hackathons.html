@@ -4,6 +4,28 @@
 {% block heading %}Hackathons{% endblock %}
 {% block content %}
 <p class="muted">Register for an event, then build a team around the skills you are missing.</p>
+
+<details class="glass">
+  <summary>+ Post a hackathon</summary>
+  <form method="post" action="{{ url_for('main.new_hackathon') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="hk-name">Name</label><input class="inp" id="hk-name" name="name" required placeholder="e.g. HackNova 24h"></div>
+    <div class="field"><label for="hk-organizer">Organizer</label><input class="inp" id="hk-organizer" name="organizer" placeholder="e.g. Tech Club"></div>
+    <div class="field"><label for="hk-date">Date</label><input class="inp" id="hk-date" name="event_date" placeholder="e.g. 21 Jan 2027"></div>
+    <div class="field"><label for="hk-mode">Mode</label>
+      <select class="inp" id="hk-mode" name="mode">
+        <option>Online</option>
+        <option>On-site</option>
+        <option>Hybrid</option>
+      </select>
+    </div>
+    <div class="field"><label for="hk-prize">Prize</label><input class="inp" id="hk-prize" name="prize" placeholder="e.g. Rs 50,000"></div>
+    <div class="field"><label for="hk-theme">Theme</label><input class="inp" id="hk-theme" name="theme" placeholder="e.g. Open Innovation"></div>
+    <div class="field"><label for="hk-tags">Tags (comma separated)</label><input class="inp" id="hk-tags" name="tags" placeholder="AI, Web, Fintech"></div>
+    <button class="btn pri" type="submit" style="align-self:flex-start">Post hackathon</button>
+  </form>
+</details>
+
 <div class="grid g2">
   {% for h in hacks %}
   {% set c1, c2 = ['#2c3768','#74ffed'] if loop.index0 % 3 == 0 else (['#171f44','#74ffed'] if loop.index0 % 3 == 1 else ['#fe81d1','#2c3768']) %}

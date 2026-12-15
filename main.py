@@ -421,6 +421,28 @@ def hackathons():
                             participants=participants)
 
 
+@main_bp.route("/hackathons/new", methods=["POST"])
+@login_required
+def new_hackathon():
+    name = request.form.get("name", "").strip()
+    organizer = request.form.get("organizer", "").strip()
+    event_date = request.form.get("event_date", "").strip()
+    mode = request.form.get("mode", "Online").strip()
+    prize = request.form.get("prize", "").strip()
+    theme = request.form.get("theme", "").strip()
+    tags = request.form.get("tags", "").strip()
+    if not name:
+        flash("A hackathon needs a name.", "error")
+        return redirect(url_for("main.hackathons"))
+    db.session.add(Hackathon(
+        name=name, organizer=organizer, event_date=event_date,
+        mode=mode, prize=prize, theme=theme, tags=tags,
+    ))
+    db.session.commit()
+    flash("Hackathon posted.", "success")
+    return redirect(url_for("main.hackathons"))
+
+
 @main_bp.route("/hackathons/<int:hack_id>/join", methods=["POST"])
 @login_required
 def join_hackathon(hack_id):
@@ -451,10 +473,24 @@ def new_showcase():
     title = request.form.get("title", "").strip()
     desc = request.form.get("description", "").strip()
     stack = request.form.get("stack", "").strip()
+    report_url = request.form.get("report_url", "").strip()
+    live_url = request.form.get("live_url", "").strip()
     if not title:
         flash("Give your project a title.", "error")
         return redirect(url_for("main.showcase"))
-    db.session.add(Showcase(owner_id=current_user.id, title=title, description=desc, stack=stack))
+    item = Showcase(
+        owner_id=current_user.id, title=title, description=desc, stack=stack,
+        report_url=report_url, live_url=live_url,
+    )
+    image = request.files.get("image")
+    if image and image.filename:
+        if image.mimetype in ALLOWED_AVATAR_TYPES:
+            item.image_data = image.read()
+            item.image_mimetype = image.mimetype
+        else:
+            flash("Project picture must be a PNG, JPEG, WEBP or GIF image.", "error")
+            return redirect(url_for("main.showcase"))
+    db.session.add(item)
     db.session.commit()
     flash("Project added to the showcase.", "success")
     return redirect(url_for("main.showcase"))
@@ -471,3 +507,12 @@ def like_showcase(item_id):
         db.session.add(ShowcaseLike(showcase_id=item.id, user_id=current_user.id))
     db.session.commit()
     return redirect(url_for("main.showcase"))
+
+
+@main_bp.route("/showcase/<int:item_id>/image")
+@login_required
+def showcase_image(item_id):
+    item = Showcase.query.get_or_404(item_id)
+    if not item.image_data:
+        abort(404)
+    return Response(item.image_data, mimetype=item.image_mimetype)

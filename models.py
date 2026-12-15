@@ -176,6 +176,10 @@ class Showcase(db.Model):
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text, default="")
     stack = db.Column(db.String(255), default="")
+    report_url = db.Column(db.String(255), default="")
+    live_url = db.Column(db.String(255), default="")
+    image_data = db.Column(db.LargeBinary)
+    image_mimetype = db.Column(db.String(40))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     owner = db.relationship("User")
